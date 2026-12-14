@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ business }} - Book an appointment</title>
+<style>
+  :root { --ink:#182430; --muted:#5d6c7b; --line:#e4eaf0; --brand:#2f6b5f; --bg:#f5f8f7; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--brand); color:#fff; padding:26px 24px; }
+  header h1 { margin:0; font-size:24px; }
+  header p { margin:6px 0 0; opacity:.9; }
+  main { max-width:820px; margin:0 auto; padding:24px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:22px; }
+  .service { display:flex; align-items:center; gap:16px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .service:last-child { border-bottom:0; }
+  .service .name { font-weight:600; }
+  .service .meta { color:var(--muted); font-size:13px; }
+  .service form { margin-left:auto; }
+  button, .button { background:var(--brand); color:#fff; border:0; padding:10px 16px; border-radius:6px;
+                    font:inherit; cursor:pointer; text-decoration:none; display:inline-block; }
+  .muted { color:var(--muted); font-size:13px; }
+</style></head>
+<body>
+<header><h1>{{ business }}</h1><p>Book an appointment in under a minute.</p></header>
+<main>
+<div class="card">
+  <h2>Choose a service</h2>
+  {% for service in services %}
+  <div class="service">
+    <div>
+      <div class="name">{{ service['name'] }}</div>
+      <div class="meta">{{ service['duration_min'] }} minutes &middot;
+        EGP {{ "%.2f"|format(service['price_cents'] / 100) }}</div>
+    </div>
+    <form method="get" action="/book">
+      <input type="hidden" name="service_id" value="{{ service['id'] }}">
+      <button type="submit">See times</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+<p class="muted">A confirmation is written the moment you book, and a reminder is queued the day before.</p>
+</main>
+</body></html>

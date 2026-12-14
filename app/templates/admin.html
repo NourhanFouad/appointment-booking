@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings</title>
+<style>
+  body { margin:0; font-family:system-ui,sans-serif; background:#f5f8f7; color:#182430; }
+  header { background:#2f6b5f; color:#fff; padding:16px 24px; }
+  main { max-width:1000px; margin:0 auto; padding:22px; }
+  .card { background:#fff; border:1px solid #e4eaf0; border-radius:10px; padding:18px; margin-bottom:18px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th,td { text-align:left; padding:8px; border-bottom:1px solid #e4eaf0; }
+  th { color:#5d6c7b; font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  .badge { padding:2px 8px; border-radius:10px; background:#eaf3f0; font-size:12px; }
+  .badge.cancelled { background:#fdecea; color:#a12a1f; }
+  .muted { color:#5d6c7b; font-size:13px; }
+  code { background:#f1f5f4; padding:2px 6px; border-radius:4px; }
+</style></head>
+<body>
+<header><strong>Bookings</strong></header>
+<main>
+  <div class="card">
+    <p class="muted">Reminders: run <code>flask send-reminders</code> (for example from cron, every hour)
+      to queue a message for every booking starting within {{ reminder_hours }} hours.</p>
+    <table>
+      <thead><tr><th>Reference</th><th>Service</th><th>When</th><th>Customer</th><th>Status</th><th>Reminder</th></tr></thead>
+      <tbody>
+      {% for booking in bookings %}
+        <tr>
+          <td><a href="/booking/{{ booking['reference'] }}">{{ booking['reference'] }}</a></td>
+          <td>{{ booking['service_name'] }}</td>
+          <td>{{ booking['starts_at'] }}</td>
+          <td>{{ booking['customer_name'] }}{% if booking['customer_phone'] %} &middot; {{ booking['customer_phone'] }}{% endif %}</td>
+          <td><span class="badge {{ booking['status'] }}">{{ booking['status'] }}</span></td>
+          <td>{{ 'sent' if booking['reminder_sent_at'] else '-' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">No bookings yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Outbox</h2>
+    <table>
+      <thead><tr><th>Kind</th><th>To</th><th>Subject</th><th>When</th></tr></thead>
+      <tbody>
+      {% for message in outbox %}
+        <tr><td>{{ message['kind'] }}</td><td>{{ message['to_email'] or '-' }}</td>
+            <td>{{ message['subject'] }}</td><td>{{ message['created_at'] }}</td></tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">Empty.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+</body></html>

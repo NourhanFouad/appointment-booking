@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking {{ booking['reference'] }}</title>
+<style>
+  :root { --ink:#182430; --muted:#5d6c7b; --line:#e4eaf0; --brand:#2f6b5f; --bg:#f5f8f7; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--brand); color:#fff; padding:18px 24px; }
+  header a { color:#fff; text-decoration:none; }
+  main { max-width:760px; margin:0 auto; padding:24px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px; margin-bottom:18px; }
+  .ref { font-size:22px; font-weight:700; letter-spacing:.04em; }
+  .badge { padding:3px 10px; border-radius:10px; background:#eaf3f0; color:#22564c; font-size:13px; }
+  .badge.cancelled { background:#fdecea; color:#a12a1f; }
+  .message { border:1px solid var(--line); border-radius:8px; padding:14px; margin-bottom:10px; background:#fbfdfc; }
+  .message pre { white-space:pre-wrap; font:inherit; margin:8px 0 0; }
+  .muted { color:var(--muted); font-size:13px; }
+  button, .button { background:var(--brand); color:#fff; border:0; padding:10px 16px; border-radius:6px;
+                    font:inherit; cursor:pointer; text-decoration:none; display:inline-block; }
+  button.secondary { background:#fff; color:#a12a1f; border:1px solid #e0b4ae; }
+</style></head>
+<body>
+<header><a href="/">&larr; {{ business }}</a></header>
+<main>
+{% for category, message in get_flashed_messages(with_categories=true) %}<p class="muted">{{ message }}</p>{% endfor %}
+<div class="card">
+  <p class="muted">Booking reference</p>
+  <p class="ref">{{ booking['reference'] }}</p>
+  <p><strong>{{ service['name'] }}</strong> &middot; {{ booking['starts_at'] }} &middot;
+     {{ service['duration_min'] }} minutes &middot;
+     <span class="badge {{ booking['status'] }}">{{ booking['status'] }}</span></p>
+  <p class="muted">For {{ booking['customer_name'] }}
+    {% if booking['customer_phone'] %} &middot; {{ booking['customer_phone'] }}{% endif %}
+    {% if booking['customer_email'] %} &middot; {{ booking['customer_email'] }}{% endif %}</p>
+  <p>
+    <a class="button" href="/booking/{{ booking['reference'] }}.ics">Add to calendar</a>
+    {% if booking['status'] == 'booked' %}
+    <form method="post" action="/booking/{{ booking['reference'] }}/cancel" style="display:inline">
+      <button class="secondary" type="submit">Cancel this booking</button>
+    </form>
+    {% endif %}
+  </p>
+</div>
+
+<div class="card">
+  <h2>What was sent</h2>
+  <p class="muted">The demo writes messages to an outbox instead of emailing them.</p>
+  {% for message in messages %}
+  <div class="message">
+    <strong>{{ message['kind']|capitalize }}</strong>
+    <span class="muted">to {{ message['to_email'] or 'no address given' }} &middot; {{ message['created_at'] }}</span>
+    <p><strong>{{ message['subject'] }}</strong></p>
+    <pre>{{ message['body'] }}</pre>
+  </div>
+  {% else %}
+  <p class="muted">Nothing yet.</p>
+  {% endfor %}
+</div>
+</main>
+</body></html>
