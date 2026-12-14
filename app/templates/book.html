@@ -1,63 +1,47 @@
-<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ service['name'] }} - pick a time</title>
-<style>
-  :root { --ink:#182430; --muted:#5d6c7b; --line:#e4eaf0; --brand:#2f6b5f; --bg:#f5f8f7; }
-  body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:var(--brand); color:#fff; padding:18px 24px; }
-  header a { color:#fff; text-decoration:none; }
-  main { max-width:820px; margin:0 auto; padding:24px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:22px; margin-bottom:18px; }
-  .slots { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px; margin-top:14px; }
-  .slot { border:1px solid var(--line); border-radius:8px; padding:10px; text-align:center; cursor:pointer; }
-  .slot input { display:none; }
-  .slot:has(input:checked) { border-color:var(--brand); background:#eaf3f0; }
-  .slot span { font-weight:600; }
-  label { display:grid; gap:4px; font-size:13px; color:var(--muted); margin-bottom:10px; }
-  input[type=text], input[type=email], input[type=tel], input[type=date], textarea {
-    padding:9px; border:1px solid var(--line); border-radius:6px; font:inherit; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  button { background:var(--brand); color:#fff; border:0; padding:11px 18px; border-radius:6px; font:inherit; cursor:pointer; }
-  .flash { background:#fdecea; padding:10px; border-radius:6px; margin-bottom:12px; }
-  .muted { color:var(--muted); font-size:13px; }
-</style></head>
-<body>
-<header><a href="/">&larr; {{ business }}</a></header>
-<main>
-  {% for category, message in get_flashed_messages(with_categories=true) %}<p class="flash">{{ message }}</p>{% endfor %}
-  <div class="card">
-    <h1>{{ service['name'] }} ({{ service['duration_min'] }} minutes)</h1>
-    <form method="get" action="/book">
-      <input type="hidden" name="service_id" value="{{ service['id'] }}">
-      <label style="max-width:220px">Date <input type="date" name="date" value="{{ day }}" onchange="this.form.submit()"></label>
-    </form>
-    <p class="muted">{{ slots|length }} free slot{{ 's' if slots|length != 1 }} on {{ day }}.</p>
-  </div>
+{% extends "base.html" %}
+{% block title %}{{ service['name'] }} - pick a time{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ service['name'] }}</h1>
+  <p>{{ service['duration_min'] }} minutes &middot; EGP {{ "%.2f"|format(service['price_cents'] / 100) }}</p>
+</div>
 
-  <div class="card">
-    <form method="post" action="/book">
-      <input type="hidden" name="service_id" value="{{ service['id'] }}">
-      <div class="slots">
-        {% for slot in slots %}
-        <label class="slot">
-          <input type="radio" name="starts_at" value="{{ slot.starts_at }}" {% if loop.first %}checked{% endif %}>
-          <span>{{ slot.label }}</span>
-        </label>
-        {% else %}
-        <p class="muted">Nothing free that day. Try another date.</p>
-        {% endfor %}
-      </div>
-      {% if slots %}
-      <div class="grid" style="margin-top:18px">
-        <label>Your name <input type="text" name="customer_name" required></label>
-        <label>Phone <input type="tel" name="customer_phone"></label>
-        <label>Email <input type="email" name="customer_email"></label>
-        <label>Notes <input type="text" name="notes" placeholder="Anything we should know"></label>
-      </div>
-      <button type="submit">Book this slot</button>
-      {% endif %}
-    </form>
+<section class="card">
+  <div class="card-head">
+    <h2>Pick a day</h2>
+    <span class="muted">{{ slots|length }} free slot{{ 's' if slots|length != 1 }} on {{ day }}</span>
   </div>
-</main>
-</body></html>
+  <form method="get" action="/book">
+    <input type="hidden" name="service_id" value="{{ service['id'] }}">
+    <label style="max-width: 14rem">Date <input type="date" name="date" value="{{ day }}" onchange="this.form.submit()"></label>
+  </form>
+</section>
+
+<section class="card">
+  <form method="post" action="/book">
+    <input type="hidden" name="service_id" value="{{ service['id'] }}">
+    <div class="slots">
+      {% for slot in slots %}
+      <label class="slot">
+        <input type="radio" name="starts_at" value="{{ slot.starts_at }}" {% if loop.first %}checked{% endif %}>
+        <span>{{ slot.label }}</span>
+      </label>
+      {% else %}
+      <p class="empty" style="grid-column: 1 / -1">Nothing free that day. Try another date.</p>
+      {% endfor %}
+    </div>
+    {% if slots %}
+    <h2>Your details</h2>
+    <div class="form-row cols-2">
+      <label>Your name <input type="text" name="customer_name" required></label>
+      <label>Phone <input type="tel" name="customer_phone"></label>
+      <label>Email <input type="email" name="customer_email"></label>
+      <label>Notes <input type="text" name="notes" placeholder="Anything we should know"></label>
+    </div>
+    <div class="actions" style="margin-top: var(--space-4)">
+      <button type="submit">Book this slot</button>
+    </div>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}
